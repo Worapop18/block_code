@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Blockly CircuitPython สมบูรณ์</title>
+<script src="https://unpkg.com/blockly/blockly.min.js"></script>
+<style>
+body { margin:0; font-family:sans-serif; background:#eef3ff; }
+h1 { background:#4a90e2; color:white; margin:0; padding:10px 20px; }
+.main { display:flex; height:calc(100vh - 60px); }
+#blocklyDiv { width:70%; height:100%; }
+.code-panel { width:30%; padding:10px; background:white; display:flex; flex-direction:column; justify-content:space-between; box-shadow:-2px 0 10px rgba(0,0,0,0.1);}
+pre { flex:1; background:#1e1e1e; color:#00ff6a; padding:10px; border-radius:8px; overflow:auto; font-family:Consolas, monospace; font-size:13px; }
+button { margin-top:5px; padding:8px; border:none; border-radius:6px; cursor:pointer; font-size:14px; transition:0.2s; }
+#runCode { background:#4CAF50; color:white; }
+#clearCode { background:#E53935; color:white; }
+</style>
+</head>
+<body>
+<h1>🧩 Blockly CircuitPython </h1>
+<div class="main">
+  <div id="blocklyDiv"></div>
+  <div class="code-panel">
+    <pre id="pythonCode"></pre>
+    <div>
+      <button id="runCode">▶ รันโค้ดจำลอง</button>
+      <button id="clearCode">🗑 ล้างทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLBOX -->
+<xml id="toolbox" style="display:none">
+  <category name="เริ่มต้นโปรแกรม" colour="#4CAF50">
+    <block type="start_code"></block>
+  </category>
+  <category name="ควบคุม LED" colour="#AB47BC">
+    <block type="led_on"></block>
+    <block type="led_off"></block>
+  </category>
+  <category name="เวลา" colour="#FF7043">
+    <block type="sleep_block"></block>
+  </category>
+  <category name="ปุ่มกด" colour="#5C6BC0">
+    <block type="button_read"></block>
+  </category>
+  <sep></sep>
+  <category name="Logic" colour="%{BKY_LOGIC_HUE}">
+    <block type="controls_if"></block>
+    <block type="logic_compare"></block>
+    <block type="logic_operation"></block>
+    <block type="logic_negate"></block>
+    <block type="logic_boolean"></block>
+  </category>
+  <category name="Loops" colour="%{BKY_LOOPS_HUE}">
+    <block type="controls_repeat_ext">
+      <value name="TIMES"><shadow type="math_number"><field name="NUM">10</field></shadow></value>
+    </block>
+    <block type="controls_whileUntil"></block>
+    <block type="controls_for">
+      <value name="FROM"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+      <value name="TO"><shadow type="math_number"><field name="NUM">10</field></shadow></value>
+      <value name="BY"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+    </block>
+  </category>
+  <category name="Math" colour="%{BKY_MATH_HUE}">
+    <block type="math_number"><field name="NUM">0</field></block>
+    <block type="math_arithmetic"></block>
+    <block type="math_single"></block>
+    <block type="math_random_int">
+      <value name="FROM"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+      <value name="TO"><shadow type="math_number"><field name="NUM">100</field></shadow></value>
+    </block>
+  </category>
+  <category name="Text" colour="%{BKY_TEXTS_HUE}">
+    <block type="text"></block>
+    <block type="text_join"></block>
+    <block type="text_length"></block>
+    <block type="text_print"></block>
+  </category>
+  <category name="Lists" colour="%{BKY_LISTS_HUE}">
+    <block type="lists_create_with"></block>
+    <block type="lists_indexOf"></block>
+    <block type="lists_getIndex"></block>
+    <block type="lists_setIndex"></block>
+  </category>
+  <sep></sep>
+  <category name="Variables" custom="VARIABLE"></category>
+  <category name="Functions" custom="PROCEDURE"></category>
+</xml>
+
+<script>
+// -------------------- Workspace --------------------
+const workspace = Blockly.inject('blocklyDiv',{
+  toolbox: document.getElementById('toolbox'),
+  grid:{spacing:20,length:3,colour:'#ccc',snap:true},
+  zoom:{controls:true,wheel:true},
+  trashcan:true
+});
+
+// -------------------- Custom Blocks --------------------
+Blockly.defineBlocksWithJsonArray([
+  { "type":"start_code","message0":"เริ่มต้นโปรแกรม","nextStatement":null,"colour":120 },
+  { "type":"led_on","message0":"เปิดไฟ LED","previousStatement":null,"nextStatement":null,"colour":300 },
+  { "type":"led_off","message0":"ปิดไฟ LED","previousStatement":null,"nextStatement":null,"colour":300 },
+  { "type":"sleep_block","message0":"หน่วงเวลา %1 วินาที","args0":[{"type":"input_value","name":"TIME","check":"Number"}],"previousStatement":null,"nextStatement":null,"colour":30 },
+  { "type":"button_read","message0":"อ่านค่าปุ่มกด (Pin %1)","args0":[{"type":"field_dropdown","name":"PIN","options":[["GP0","GP0"],["GP1","GP1"],["GP2","GP2"],["GP3","GP3"],["GP4","GP4"],["GP5","GP5"],["GP6","GP6"],["GP7","GP7"],["GP8","GP8"],["GP9","GP9"],["GP10","GP10"],["GP11","GP11"],["GP12","GP12"],["GP13","GP13"],["GP14","GP14"],["GP15","GP15"]]}],"output":"Boolean","colour":230 }
+]);
+
+// -------------------- CircuitPython Generator --------------------
+Blockly.CircuitPython = new Blockly.Generator('CircuitPython');
+Blockly.CircuitPython.addReservedWords('board,digitalio,time,led,button');
+
+Blockly.CircuitPython.init = function(workspace){
+  Blockly.CircuitPython.definitions_ = {};
+  Blockly.CircuitPython.imports_ = new Set([
+    "import board",
+    "import digitalio",
+    "import time"
+  ]);
+  Blockly.CircuitPython.definitions_['led'] = `led = digitalio.DigitalInOut(board.LED)\nled.direction = digitalio.Direction.OUTPUT`;
+};
+
+Blockly.CircuitPython.finish = function(code){
+  const imports = Array.from(Blockly.CircuitPython.imports_).join('\n');
+  const defs = Object.values(Blockly.CircuitPython.definitions_).join('\n');
+  return imports + '\n\n' + defs + '\n\n' + code;
+};
+
+Blockly.CircuitPython['start_code'] = function(block){ return ''; }
+Blockly.CircuitPython['led_on'] = function(block){ return 'led.value = True\n'; }
+Blockly.CircuitPython['led_off'] = function(block){ return 'led.value = False\n'; }
+Blockly.CircuitPython['sleep_block'] = function(block){
+  const seconds = Blockly.CircuitPython.valueToCode(block,'TIME',Blockly.CircuitPython.ORDER_ATOMIC) || '0';
+  return `time.sleep(${seconds})\n`;
+};
+Blockly.CircuitPython['button_read'] = function(block){
+  const pin = block.getFieldValue('PIN');
+  const code = `(lambda: (button := digitalio.DigitalInOut(board.${pin}), button.direction := digitalio.Direction.INPUT, button.pull := digitalio.Pull.UP, not button.value)[-1])()`;
+  return [code, Blockly.CircuitPython.ORDER_ATOMIC];
+};
+
+// -------------------- Real-time update --------------------
+workspace.addChangeListener(function(){
+  const code = Blockly.CircuitPython.workspaceToCode(workspace);
+  document.getElementById('pythonCode').textContent = code;
+});
+
+// -------------------- Buttons --------------------
+document.getElementById('clearCode').onclick = ()=>{
+  workspace.clear();
+  document.getElementById('pythonCode').textContent='';
+};
+document.getElementById('runCode').onclick = ()=>{
+  alert('รันโค้ดจำลอง:\n\n'+Blockly.CircuitPython.workspaceToCode(workspace));
+};
+</script>
+</body>
+</html>
